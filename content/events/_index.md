@@ -1,6 +1,6 @@
 ---
 title: "Termine"
-url: "/unterstuetzen/termine/"
+url: "/aktuelles/termine/"
 type: "events"
 is_index: true
 seo_title: "Termine | Vera Fides Veranstaltungen"
@@ -11,6 +11,8 @@ cascade:
   outputs:
     - HTML
     - ICS
+aliases:
+  - "/unterstuetzen/termine/"
 ---
 
 Hier finden Sie aktuelle Termine von Vera Fides.
