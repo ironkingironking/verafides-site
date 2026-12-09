@@ -143,9 +143,15 @@ defaultImage = "/images/vera-fides-header.png"
     baseName = "llms"
     isPlainText = true
     notAlternative = true
+  # mcp-index.json: Inhalte für den MCP-Server unter /api/mcp (layouts/index.mcpindex.json, api/mcp.js)
+  [outputFormats.mcpindex]
+    mediaType = "application/json"
+    baseName = "mcp-index"
+    isPlainText = true
+    notAlternative = true
 
 [outputs]
-  home = ["HTML", "RSS", "llms"]
+  home = ["HTML", "RSS", "llms", "mcpindex"]
   page = ["HTML"]
 
 [security]

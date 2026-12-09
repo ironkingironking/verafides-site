@@ -8,6 +8,8 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { execFile } = require("child_process");
+const { mountMcp } = require("./mcp");
+const { mountEditor } = require("./mcp-edit");
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -829,6 +831,13 @@ app.get("/api/cms/callback", async (req, res) => {
     res.status(400).send(renderCmsResultPage({ success: false, message: err.message }));
   }
 });
+
+// ── MCP (KI-Assistenten) ──────────────────────────────────────────────────────
+// /api/mcp: öffentlich, nur lesend. /api/mcp/redaktion: mit Movena-Anmeldung, Vorschläge als Pull Request;
+// nur vorhanden, wenn VERAFIDES_MCP_ISSUER, _GROUP und _GITHUB_TOKEN gesetzt sind.
+
+mountMcp(app);
+console.log(`[api] MCP-Redaktionszugang: ${mountEditor(app) ? "eingerichtet" : "nicht eingerichtet"}`);
 
 // ── Start ─────────────────────────────────────────────────────────────────────
 

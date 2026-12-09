@@ -44,3 +44,4 @@ Zurzeit sind keine Termine angekündigt. Übersicht: {{ "aktuelles/termine/" | a
 - [Datenschutz]({{ "datenschutz/" | absURL }})
 - [RSS-Feed]({{ "index.xml" | absURL }})
 - [Sitemap]({{ "sitemap.xml" | absURL }})
+- MCP-Server für KI-Assistenten (Model Context Protocol, Streamable HTTP, nur lesend, ohne Anmeldung): {{ "api/mcp" | absURL }}

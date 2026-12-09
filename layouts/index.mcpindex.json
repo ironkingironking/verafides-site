@@ -1,0 +1,32 @@
+{{- /* Inhaltsverzeichnis für den MCP-Server (api/mcp.js): alle öffentlichen Seiten, Beiträge und Termine als Text.
+       Seiten mit noindex (Formular-Ziele, Danke-Seiten) fehlen bewusst. */ -}}
+{{- $pages := slice -}}
+{{- range site.RegularPages -}}
+  {{- if not .Params.noindex -}}
+    {{- $kind := "seite" -}}
+    {{- if eq .Section "events" }}{{ $kind = "termin" }}{{ else if eq .Section "posts" }}{{ $kind = "beitrag" }}{{ end -}}
+    {{- $text := .Plain | htmlUnescape | replaceRE "[ \\t]+" " " | replaceRE " ?\\n[ \\n]*" "\n" | strings.TrimSpace -}}
+    {{- $description := .Params.description | default .Params.summary | default "" | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
+    {{- $entry := dict "kind" $kind "title" .Title "url" .Permalink "path" .RelPermalink "description" $description "text" $text -}}
+    {{- if ne $kind "seite" -}}
+      {{- $entry = merge $entry (dict "date" (.Date.Format "2006-01-02T15:04:05Z07:00")) -}}
+    {{- end -}}
+    {{- if eq $kind "termin" -}}
+      {{- $end := time.AsTime (.Params.end | default .Date) -}}
+      {{- $entry = merge $entry (dict
+            "end" ($end.Format "2006-01-02T15:04:05Z07:00")
+            "location" (.Params.location | default "" | strings.TrimSpace)
+            "registration" (.Params.registration_enabled | default false)) -}}
+    {{- end -}}
+    {{- $pages = $pages | append $entry -}}
+  {{- end -}}
+{{- end -}}
+{{- dict
+      "site" (dict
+        "name" (site.Params.siteName | default site.Title)
+        "description" site.Params.description
+        "url" site.Home.Permalink
+        "eventsUrl" ("unterstuetzen/termine/" | absURL)
+        "newsUrl" ("aktuelles/" | absURL))
+      "pages" $pages
+    | jsonify -}}
