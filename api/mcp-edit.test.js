@@ -59,6 +59,7 @@ test("Token: gültig nur mit Signatur, Aussteller, Empfänger, Scope, Gruppe und
   await rejects(token({ groups: ["tenant:movena"] }), 403);
   await rejects(token({ groups: undefined }), 403);
   await rejects(token({ email_verified: false }), 403);
+  await rejects(token({ email_verified: undefined }), 403);
   await rejects(token({ email: "" }), 403);
 });
 
@@ -92,6 +93,17 @@ test("Eingaben: Pflichtfelder, Datumsformat, unbekannte Felder, Slug", () => {
   bad("news", { title: "Titel", body: "x", location: "Bern" });
   bad("news", { id: "x" }, false);
   bad("news", { title: "Titel", body: "x", draft: "ja" });
+  for (const date of ["2026-02-30T10:00:00+01:00", "2026-04-31T10:00:00+02:00", "2026-13-01T10:00:00+01:00", "2026-05-01T24:00:00+02:00", "2026-05-01T10:60:00+02:00", "1999-05-01T10:00:00+02:00"]) {
+    bad("news", { title: "Titel", body: "x", date });
+  }
+  assert.strictEqual(edit.readFields("news", { title: "Titel", body: "x", date: "2028-02-29T10:00+01:00" }, true, NOW).front.date, "2028-02-29T10:00:00+01:00");
+  for (const body of ["<script>alert(1)</script>", "<SCRIPT src=x>", "<img src=x onerror=alert(1)>", "[x](javascript:alert(1))", "[x](java\tscript:alert(1))", "<iframe src=//evil>", "<a href='data:text/html,x'>x</a>"]) {
+    bad("news", { title: "Titel", body });
+  }
+  bad("events", { id: "x", summary: "<script>x</script>" }, false);
+  const harmless = 'Text mit <a href="https://www.youtube.com/watch?v=1" target="_blank" rel="noopener noreferrer">Link</a>, ![](/uploads/bild.jpeg) und {{< youtube id="1" >}}. Konzert: 19 Uhr.';
+  assert.strictEqual(edit.readFields("news", { title: "Titel", body: harmless }, true, NOW).body, harmless);
+  assert.throws(() => edit.buildDocument("news", "+++\ntitle = 'x'\n+++\nText\n", { front: { draft: "true" } }), (e) => e.invalidParams === true);
   const post = edit.readFields("news", { title: "  Grüsse   aus\nBern ", body: "Text" }, true, NOW);
   assert.strictEqual(post.title, "Grüsse aus Bern");
   assert.strictEqual(post.front.date, "2026-12-09T12:00:00+01:00");
@@ -144,6 +156,9 @@ test("Vorschläge: neu, Änderung, doppelt, unbekannt, unverändert, Obergrenze"
   assert.match(github.calls[1].text, /^title: "Altes"$/m);
   assert.ok(github.calls[1].text.endsWith("---\nNeu\n"));
   assert.match(github.calls[1].title, /Aktuelles: Altes \(Änderung\)/);
+  github.files["posts/zitat"] = '---\ntitle: "Der \\"wahre\\" Glaube"\ndraft: false\n---\nText\n';
+  await tools.call("verafides_propose_news", { id: "zitat", draft: true }, { email: "andere@example.org", subject: "u2" });
+  assert.strictEqual(github.calls.pop().title, 'Aktuelles: Der "wahre" Glaube (Änderung)');
 
   const same = await tools.call("verafides_propose_news", { id: "2026-11-16-altes", draft: false, body: "Alt" }, me);
   assert.match(same.text, /Keine Änderung/);

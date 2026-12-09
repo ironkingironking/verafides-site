@@ -420,9 +420,20 @@ function createRateLimiter(perMinute, windowMs = 60 * 1000) {
   const seen = new Map();
   return function limited(key, now = Date.now()) {
     const recent = (seen.get(key) || []).filter((t) => now - t < windowMs);
+    // Über der Grenze nichts mehr merken: Die Liste bleibt klein, auch bei einer Flut
+    if (recent.length > perMinute) return true;
     recent.push(now);
     seen.set(key, recent);
-    if (seen.size > 5000) seen.clear();
+    if (seen.size > 5000) {
+      for (const [other, times] of seen) {
+        if (!times.some((t) => now - t < windowMs)) seen.delete(other);
+      }
+      // Immer noch zu viele verschiedene Aufrufer: die ältesten Einträge fallen weg, nicht alle Zähler
+      for (const other of seen.keys()) {
+        if (seen.size <= 4000) break;
+        seen.delete(other);
+      }
+    }
     return recent.length > perMinute;
   };
 }
@@ -473,6 +484,13 @@ function mountEndpoint(app, route, options) {
     const body = req.body;
     if (Array.isArray(body)) {
       if (!body.length || body.length > MAX_BATCH) return res.status(400).json(rpcError(null, -32600, "Ungültige Anfrage."));
+      // Gezählt wird je Nachricht, nicht je Anfrage: Ein Stapel ist kein Weg um die Drosselung
+      for (let i = 1; i < body.length; i += 1) {
+        if (limited(callerIp(req))) {
+          res.set("Retry-After", "60");
+          return res.status(429).json(rpcError(null, -32000, "Zu viele Anfragen. Bitte in einer Minute erneut versuchen."));
+        }
+      }
       const answers = [];
       for (const message of body) {
         const one = await handleMessage(message, ctx);

@@ -7,7 +7,7 @@ const os = require("os");
 const path = require("path");
 const http = require("http");
 const express = require("express");
-const { mountMcp, handleMessage: handle, readToolset, normalizePath, TOOLS } = require("./mcp");
+const { mountMcp, handleMessage: handle, readToolset, createRateLimiter, normalizePath, TOOLS } = require("./mcp");
 
 const NOW = Date.parse("2026-12-09T12:00:00+01:00");
 const INDEX = {
@@ -109,7 +109,7 @@ test("HTTP: POST antwortet JSON, GET 405, kaputtes JSON -32700, Drosselung 429",
   fs.writeFileSync(indexPath, JSON.stringify(INDEX));
   const app = express();
   app.use(express.json());
-  mountMcp(app, { indexPath, requestsPerMinute: 5, now: () => NOW });
+  mountMcp(app, { indexPath, requestsPerMinute: 6, now: () => NOW });
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const url = `http://127.0.0.1:${server.address().port}/api/mcp`;
@@ -137,6 +137,34 @@ test("HTTP: POST antwortet JSON, GET 405, kaputtes JSON -32700, Drosselung 429",
     assert.strictEqual((await batch.json()).length, 1);
 
     assert.strictEqual((await post({ jsonrpc: "2.0", id: 7, method: "ping" })).status, 429);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Drosselung: zählt je Aufrufer, wächst nicht über die Grenze, ein Stapel zählt je Nachricht", async () => {
+  const limited = createRateLimiter(2);
+  assert.deepStrictEqual([limited("a", 0), limited("a", 1), limited("a", 2), limited("a", 3), limited("b", 3)], [false, false, true, true, false]);
+  assert.strictEqual(limited("a", 61000), false);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vf-mcp-"));
+  fs.writeFileSync(path.join(dir, "i.json"), JSON.stringify(INDEX));
+  const app = express();
+  app.use(express.json());
+  mountMcp(app, { indexPath: path.join(dir, "i.json"), requestsPerMinute: 3 });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const post = (body, forwarded) =>
+    fetch(`http://127.0.0.1:${server.address().port}/api/mcp`, { method: "POST", headers: { "Content-Type": "application/json", "X-Forwarded-For": forwarded }, body: JSON.stringify(body) });
+  const ping = { jsonrpc: "2.0", id: 1, method: "ping" };
+  try {
+    // Nginx hängt die echte Adresse hinten an: vordere, frei gesetzte Einträge ändern den Zähler nicht
+    const statuses = [];
+    for (const spoof of ["1.1.1.1", "2.2.2.2", "3.3.3.3", "4.4.4.4"]) statuses.push((await post(ping, `${spoof}, 9.9.9.9`)).status);
+    assert.deepStrictEqual(statuses, [200, 200, 200, 429]);
+    assert.strictEqual((await post([ping, ping, ping, ping], "8.8.8.8")).status, 429);
+    assert.strictEqual((await post([ping, ping], "7.7.7.7")).status, 200);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(dir, { recursive: true, force: true });

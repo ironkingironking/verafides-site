@@ -101,7 +101,7 @@ async function verifyToken(token, settings, getKey, now = Date.now()) {
     throw new AuthError(403, "scope", "Diese Anmeldung gilt nicht für den Redaktionszugang von verafides.ch.");
   }
   const email = String(claims.email || "").trim().toLowerCase();
-  if (!email || claims.email_verified === false) {
+  if (!email || claims.email_verified !== true) {
     throw new AuthError(403, "person", "Ihrer Anmeldung fehlt eine bestätigte E-Mail-Adresse.");
   }
   const groups = (Array.isArray(claims.groups) ? claims.groups : [])

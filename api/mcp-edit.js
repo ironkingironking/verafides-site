@@ -155,18 +155,45 @@ function setFrontValue(front, key, value) {
 
 function frontScalar(front, key) {
   const match = front.match(new RegExp(`^${key}:[ \\t]*(.+)$`, "m"));
-  return match ? match[1].trim().replace(/^(["'])(.*)\1$/, "$2") : "";
+  if (!match) return "";
+  const value = match[1].trim();
+  if (value.startsWith('"')) {
+    // So schreibt dieser Zugang Texte (yamlString); Anführungszeichen im Text sind darin maskiert
+    try {
+      const parsed = JSON.parse(value);
+      if (typeof parsed === "string") return parsed;
+    } catch (err) {
+      // kein JSON-Text: wie bisher nur die äusseren Zeichen entfernen
+    }
+  }
+  return value.replace(/^(["'])(.*)\1$/, "$2");
 }
 
 const yamlString = (value) => JSON.stringify(String(value));
 
 // ── Prüfung der Eingaben ──────────────────────────────────────────────────────
 
-const ISO_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+const ISO_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
+// Prüft auch den Kalender (kein 30. Februar, keine 24. Stunde): new Date() würde solche Werte still umrechnen,
+// Hugo bricht daran den Build ab. Liefert den Wert immer mit Sekunden.
 function checkDate(value, name) {
-  if (typeof value !== "string" || !ISO_PATTERN.test(value) || !Number.isFinite(new Date(value).getTime())) {
-    throw invalid(`${name} braucht ${ISO_HINT}.`);
+  const bad = invalid(`${name} braucht ein gültiges Datum, ${ISO_HINT}.`);
+  const match = typeof value === "string" ? value.match(ISO_PATTERN) : null;
+  if (!match) throw bad;
+  const [year, month, day, hour, minute, second] = match.slice(1, 7).map((part) => Number(part || 0));
+  const offset = match[8] === "Z" ? [0, 0] : match[8].slice(1).split(":").map(Number);
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (year < 2000 || year > 2100 || month < 1 || month > 12 || day < 1 || day > daysInMonth) throw bad;
+  if (hour > 23 || minute > 59 || second > 59 || offset[0] > 14 || offset[1] > 59) throw bad;
+  return `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6] || "00"}${match[7] || ""}${match[8]}`;
+}
+
+// Die Website gibt HTML aus Beiträgen unverändert aus (Links, Bilder). Was Code ausführt oder fremde Inhalte
+// einbettet, kommt über diesen Zugang nicht hinein; Videos gehen über den Shortcode {{< youtube >}}.
+function checkMarkup(value, name) {
+  if (/<\s*\/?\s*(script|iframe|object|embed|style|link|meta|base|form|svg|math)\b/i.test(value) || /<[^>]*\son[a-z]+\s*=/i.test(value) || /(javascript|vbscript|data)\s*:/i.test(value.replace(/[\u0000-\u0020]/g, ""))) {
+    throw invalid(`${name} enthält HTML, das über diesen Zugang nicht erlaubt ist (Skripte, eingebettete Inhalte, Ereignis-Attribute). Videos mit {{< youtube id="…" >}} einbinden.`);
   }
   return value;
 }
@@ -245,7 +272,7 @@ function readFields(kind, args, isNew, now) {
     front.date = out.date;
   }
   if (args.draft !== undefined) front.draft = String(checkBool(args.draft, "draft"));
-  if (args.body !== undefined) out.body = checkText(args.body, "body", 60000);
+  if (args.body !== undefined) out.body = checkMarkup(checkText(args.body, "body", 60000), "body");
 
   if (kind === "events") {
     if (args.end !== undefined) {
@@ -253,7 +280,7 @@ function readFields(kind, args, isNew, now) {
       front.end = out.end || null;
     }
     if (args.location !== undefined) front.location = yamlString(checkLine(args.location, "location", 0, 300));
-    if (args.summary !== undefined) front.summary = yamlString(checkText(args.summary, "summary", 1000).trim());
+    if (args.summary !== undefined) front.summary = yamlString(checkMarkup(checkText(args.summary, "summary", 1000), "summary").trim());
     if (args.registration_enabled !== undefined) front.registration_enabled = String(checkBool(args.registration_enabled, "registration_enabled"));
     if (args.registration_note !== undefined) {
       const note = checkLine(args.registration_note, "registration_note", 0, 300);
@@ -284,6 +311,10 @@ function readFields(kind, args, isNew, now) {
 
 function buildDocument(kind, existing, fields) {
   const current = existing === null ? { front: "", body: "" } : splitDocument(existing);
+  if (existing !== null && !/^title:/m.test(current.front)) {
+    // Kein lesbarer YAML-Kopf (anderes Format, BOM): nicht raten, sonst entstünde ein zweiter Kopf
+    throw invalid("Dieser Eintrag hat keine lesbaren Kopfdaten und lässt sich hier nicht ändern. Bitte im CMS unter /admin bearbeiten.");
+  }
   let front = current.front;
   // Reihenfolge wie im CMS, damit neue Dateien gleich aussehen
   for (const key of KINDS[kind].keys) {
@@ -431,7 +462,7 @@ function createEditToolset(options) {
       const end = new Date(frontScalar(front, "end") || frontScalar(front, "date")).getTime();
       if (Number.isFinite(start) && Number.isFinite(end) && end < start) throw invalid("end liegt vor date.");
     }
-    if (tooMany(caller ? caller.email : "")) {
+    if (tooMany(caller ? caller.subject || caller.email : "")) {
       return { text: "Zu viele Vorschläge in der letzten Stunde. Bitte später erneut versuchen.", isError: true };
     }
 
