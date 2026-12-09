@@ -15,19 +15,38 @@
     <div class="font-semibold" id="eventLabel">—</div>
   </div>
 
-  <div>
-    <label class="block text-sm font-medium mb-1" for="name">Name</label>
-    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="name" name="name" required>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label class="block text-sm font-medium mb-1" for="first_name">Vorname</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="first_name" name="first_name" autocomplete="given-name" maxlength="80" required>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1" for="last_name">Name</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="last_name" name="last_name" autocomplete="family-name" maxlength="80" required>
+    </div>
   </div>
 
   <div>
     <label class="block text-sm font-medium mb-1" for="email">E-Mail</label>
-    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="email" name="email" type="email" required>
+    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label class="block text-sm font-medium mb-1" for="persons">Anzahl Personen</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="persons" name="persons" type="number" inputmode="numeric" min="1" max="10" step="1" value="1" required aria-describedby="personsHint">
+      <p class="text-sm text-slate-500 mt-1" id="personsHint">Sie selbst mitgezählt, höchstens 10. Grössere Gruppen bitte per E-Mail anmelden.</p>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1" for="phone">Telefon (optional)</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" aria-describedby="phoneHint">
+      <p class="text-sm text-slate-500 mt-1" id="phoneHint">Nur für kurzfristige Änderungen am Termin.</p>
+    </div>
   </div>
 
   <div>
     <label class="block text-sm font-medium mb-1" for="message">Bemerkung (optional)</label>
-    <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2" id="message" name="message" rows="4"></textarea>
+    <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2" id="message" name="message" rows="4" maxlength="2000"></textarea>
   </div>
 
   <!-- Subject fest -->

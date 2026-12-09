@@ -233,7 +233,18 @@ function formatEventDate(date) {
   return `${day}, ${time} Uhr`;
 }
 
-function registrationConfirmation(ev) {
+// Anzahl Personen einer Anmeldung: ganze Zahl von 1 bis 10. Leer (älteres Formular) = keine Angabe.
+const MAX_PERSONS = 10;
+function parsePersons(value) {
+  const raw = String(value === undefined || value === null ? "" : value).trim();
+  if (!raw) return null;
+  const n = Number.parseInt(raw, 10);
+  if (!Number.isFinite(n) || n < 1) return 1;
+  return Math.min(n, MAX_PERSONS);
+}
+const personsLabel = (n) => (n === 1 ? "1 Person" : `${n} Personen`);
+
+function registrationConfirmation(ev, persons) {
   const when = formatEventDate(ev.start);
   const lines = [
     "Guten Tag",
@@ -243,6 +254,7 @@ function registrationConfirmation(ev) {
     ev.title,
     when,
     ev.location,
+    persons ? `Angemeldet: ${personsLabel(persons)}` : "",
     "",
     "Bei Fragen antworten Sie einfach auf diese E-Mail.",
     "",
@@ -252,7 +264,7 @@ function registrationConfirmation(ev) {
   ].filter((l, i, all) => l !== "" || all[i - 1] !== "");
   const html = `<p>Guten Tag</p>
 <p>Vielen Dank für Ihre Anmeldung. Wir haben sie für folgende Veranstaltung erhalten:</p>
-<p><strong>${escapeHtml(ev.title)}</strong>${when ? `<br>${escapeHtml(when)}` : ""}${ev.location ? `<br>${escapeHtml(ev.location)}` : ""}</p>
+<p><strong>${escapeHtml(ev.title)}</strong>${when ? `<br>${escapeHtml(when)}` : ""}${ev.location ? `<br>${escapeHtml(ev.location)}` : ""}${persons ? `<br>Angemeldet: ${personsLabel(persons)}` : ""}</p>
 <p>Bei Fragen antworten Sie einfach auf diese E-Mail.</p>
 <p>Freundliche Grüsse<br>Verein Vera Fides<br><a href="https://verafides.ch">verafides.ch</a></p>`;
   return { subject: `Anmeldung erhalten: ${ev.title}`, text: lines.join("\n"), html };
@@ -313,6 +325,8 @@ app.post("/api/contact", async (req, res) => {
   }
 
   const isEventRegistration = Boolean(eventName);
+  const persons = isEventRegistration ? parsePersons(payload.persons) : null;
+  const personsText = persons ? String(persons) : "";
   if (isEventRegistration && tooManyRegistrations(clientIp(req))) {
     console.warn("[contact] Anmeldungen: Limit je IP erreicht");
     return res.redirect(303, THANK_YOU_PATH);
@@ -356,6 +370,8 @@ app.post("/api/contact", async (req, res) => {
     ? `<h2>Neue Veranstaltungsanmeldung</h2>
 <p><strong>Name:</strong> ${safe(name)}<br>
 <strong>E-Mail:</strong> ${safe(email)}<br>
+<strong>Telefon:</strong> ${safe(phone)}<br>
+<strong>Anzahl Personen:</strong> ${safe(personsText)}<br>
 <strong>Event:</strong> ${safe(eventName)}</p>
 <p><strong>Bemerkung:</strong><br>${safe(message)}</p>
 <p><em>${escapeHtml(eventNote)}</em></p>`
@@ -384,7 +400,7 @@ app.post("/api/contact", async (req, res) => {
 <p><strong>Nachricht:</strong><br>${safe(message)}</p>`;
 
   const text = isEventRegistration
-    ? `Neue Veranstaltungsanmeldung\n\nName: ${name}\nE-Mail: ${email}\nEvent: ${eventName || "-"}\nBemerkung: ${message || "-"}\n\n${eventNote}`
+    ? `Neue Veranstaltungsanmeldung\n\nName: ${name}\nE-Mail: ${email}\nTelefon: ${phone || "-"}\nAnzahl Personen: ${personsText || "-"}\nEvent: ${eventName || "-"}\nBemerkung: ${message || "-"}\n\n${eventNote}`
     : isMembershipRequest
       ? `Neue Mitgliedschaftsanfrage\n\nName: ${name}\nE-Mail: ${email}\nMitgliedschaft: ${membershipType || "-"}\nAdresse: ${address || "-"}\nNachricht: ${message || "-"}`
       : isAbuseReport
@@ -401,7 +417,7 @@ app.post("/api/contact", async (req, res) => {
   // Eingangsbestätigung an die angemeldete Person; ein Fehler hier hält die Anmeldung nicht auf
   if (event && event.open && looksLikeEmail(email)) {
     try {
-      await sendMail({ to: email, replyTo: to, ...registrationConfirmation(event) });
+      await sendMail({ to: email, replyTo: to, ...registrationConfirmation(event, persons) });
     } catch (err) {
       console.error("[contact] Bestätigung fehlgeschlagen:", err.message);
     }
