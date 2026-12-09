@@ -17,8 +17,8 @@ const INDEX = {
     { kind: "seite", title: "Häufige Fragen", url: "https://verafides.ch/faq/", path: "/faq/", description: "", text: "Wie werde ich Mitglied? Über das Formular." },
     { kind: "beitrag", title: "Alter Beitrag", url: "https://verafides.ch/aktuelles/a/", path: "/aktuelles/a/", description: "", text: "Erster Text.", date: "2026-05-13T09:00:00+02:00" },
     { kind: "beitrag", title: "Neuer Beitrag", url: "https://verafides.ch/aktuelles/b/", path: "/aktuelles/b/", description: "", text: "Zweiter Text.", date: "2026-11-16T09:00:00+01:00" },
-    { kind: "termin", title: "Einkehrtag", url: "https://verafides.ch/unterstuetzen/termine/e/", path: "/unterstuetzen/termine/e/", description: "Ein Tag der Stille.", text: "Programm folgt.", date: "2027-03-06T09:30:00+01:00", end: "2027-03-06T17:00:00+01:00", location: "Kloster, Musterweg 1, 8840 Einsiedeln", registration: true },
-    { kind: "termin", title: "Wallfahrt", url: "https://verafides.ch/unterstuetzen/termine/w/", path: "/unterstuetzen/termine/w/", description: "", text: "Stand vor Ort.", date: "2026-05-31T14:00:00+02:00", end: "2026-05-31T14:00:00+02:00", location: "Einsiedeln", registration: false },
+    { kind: "termin", title: "Einkehrtag", url: "https://verafides.ch/aktuelles/termine/e/", path: "/aktuelles/termine/e/", description: "Ein Tag der Stille.", text: "Programm folgt.", date: "2027-03-06T09:30:00+01:00", end: "2027-03-06T17:00:00+01:00", location: "Kloster, Musterweg 1, 8840 Einsiedeln", registration: true },
+    { kind: "termin", title: "Wallfahrt", url: "https://verafides.ch/aktuelles/termine/w/", path: "/aktuelles/termine/w/", description: "", text: "Stand vor Ort.", date: "2026-05-31T14:00:00+02:00", end: "2026-05-31T14:00:00+02:00", location: "Einsiedeln", registration: false },
   ],
 };
 const context = (loadIndex = () => INDEX, now = () => NOW) => ({ toolset: readToolset(loadIndex, now) });
@@ -87,7 +87,7 @@ test("Suche findet ohne Rücksicht auf Umlaute und Gross-/Kleinschreibung", asyn
 test("Seite lesen: Adresse oder Pfad, fremde Adressen und Unbekanntes werden abgelehnt", async () => {
   assert.match(text(await call("verafides_page", { url: "https://verafides.ch/ueber/mission/?x=1#y" })), /Neuevangelisierung/);
   assert.match(text(await call("verafides_page", { url: "faq" })), /Wie werde ich Mitglied/);
-  const event = text(await call("verafides_page", { url: "/unterstuetzen/termine/e/" }));
+  const event = text(await call("verafides_page", { url: "/aktuelles/termine/e/" }));
   assert.match(event, /Wo: Kloster/);
   const missing = await call("verafides_page", { url: "/gibt-es-nicht/" });
   assert.strictEqual(missing.result.isError, true);

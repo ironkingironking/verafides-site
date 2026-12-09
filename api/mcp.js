@@ -193,7 +193,7 @@ function toolInfo(index) {
     "",
     "## Weiteres",
     "",
-    `- Termine: ${site.eventsUrl || "https://verafides.ch/unterstuetzen/termine/"} (Werkzeug verafides_events)`,
+    `- Termine: ${site.eventsUrl || "https://verafides.ch/aktuelles/termine/"} (Werkzeug verafides_events)`,
     `- Neuigkeiten: ${site.newsUrl || "https://verafides.ch/aktuelles/"} (Werkzeug verafides_news)`,
     "- teilaustritt.ch: kostenloser Dienst von Vera Fides für den Teilaustritt, https://www.teilaustritt.ch/"
   );
@@ -211,7 +211,7 @@ function toolEvents(index, args, now) {
   if (when === "upcoming") list = events.filter((e) => e.endMs >= now).sort((a, b) => a.startMs - b.startMs);
   else if (when === "past") list = events.filter((e) => e.endMs < now).sort((a, b) => b.startMs - a.startMs);
   else list = events.sort((a, b) => b.startMs - a.startMs);
-  const overview = (index.site && index.site.eventsUrl) || "https://verafides.ch/unterstuetzen/termine/";
+  const overview = (index.site && index.site.eventsUrl) || "https://verafides.ch/aktuelles/termine/";
   if (!list.length) {
     return when === "upcoming"
       ? `Zurzeit sind keine Termine angekündigt. Übersicht: ${overview}`

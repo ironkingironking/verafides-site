@@ -21,12 +21,17 @@
     {{- $pages = $pages | append $entry -}}
   {{- end -}}
 {{- end -}}
+{{- /* Adressen der Übersichten von den Abschnitten selbst, damit ein Umzug (wie Termine nach /aktuelles/) hier mitzieht */ -}}
+{{- $eventsUrl := "aktuelles/termine/" | absURL -}}
+{{- with site.GetPage "/events" }}{{ $eventsUrl = .Permalink }}{{ end -}}
+{{- $newsUrl := "aktuelles/" | absURL -}}
+{{- with site.GetPage "/posts" }}{{ $newsUrl = .Permalink }}{{ end -}}
 {{- dict
       "site" (dict
         "name" (site.Params.siteName | default site.Title)
         "description" site.Params.description
         "url" site.Home.Permalink
-        "eventsUrl" ("unterstuetzen/termine/" | absURL)
-        "newsUrl" ("aktuelles/" | absURL))
+        "eventsUrl" $eventsUrl
+        "newsUrl" $newsUrl)
       "pages" $pages
     | jsonify -}}
