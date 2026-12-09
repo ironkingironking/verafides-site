@@ -10,6 +10,8 @@ draft: false
 registration_enabled: true
 registration_note: Freier Eintritt, Spenden erwünscht. Anmeldung auch per E-Mail an redaktion@verafides.ch.
 end: 2027-02-06T19:00:00.000+01:00
+aliases:
+  - "/unterstuetzen/termine/2027-02-06-einkehrtag-vergebung-mit-prof.-dr.-helmut-renner/"
 ---
 *«Vergibt, so wird euch vergeben.» (Lk 6,37)*
 

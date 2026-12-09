@@ -114,3 +114,5 @@ collections:
       - { label: "Hinweis zur Anmeldung", name: "registration_note", widget: "string", required: false }
       - { label: "Anmelde-Link", name: "registration_url", widget: "string", required: false }
       - { label: "Ende (optional)", name: "end", widget: "datetime", required: false }
+      # Weiterleitungen von früheren Adressen; unsichtbar, damit das CMS sie beim Speichern behält
+      - { name: "aliases", widget: "hidden", required: false }

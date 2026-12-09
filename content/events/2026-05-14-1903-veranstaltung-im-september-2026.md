@@ -11,6 +11,8 @@ summary: >-
 draft: false
 registration_enabled: true
 end: 2026-11-07T17:30:00.000+01:00
+aliases:
+  - "/unterstuetzen/termine/2026-11-07-abgesagt-vortragsevent-im-november-2026/"
 ---
 
 

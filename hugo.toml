@@ -82,7 +82,7 @@ defaultImage = "/images/vera-fides-header.png"
 [[menu.main]]
   name = "Termine"
   parent = "aktuelles"
-  url = "/unterstuetzen/termine/"
+  url = "/aktuelles/termine/"
   weight = 20
 
 [[menu.main]]
@@ -128,7 +128,7 @@ defaultImage = "/images/vera-fides-header.png"
 [permalinks]
   posts = "/aktuelles/:year-:month-:day-:slug/"
   pages = "/:slug/"
-  events = "/unterstuetzen/termine/:year-:month-:day-:slug/"
+  events = "/aktuelles/termine/:year-:month-:day-:slug/"
 
 [outputFormats]
   [outputFormats.ICS]

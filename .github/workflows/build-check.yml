@@ -26,7 +26,7 @@ jobs:
       - run: npm run build
       - name: Termine und Anmeldung vorhanden
         run: |
-          grep -q "Kommende Termine" public/unterstuetzen/termine/index.html
+          grep -q "Kommende Termine" public/aktuelles/termine/index.html
           grep -q 'name="elapsed"\|name=elapsed' public/anmeldung/index.html
       - name: API startet
         run: node --check api/server.js

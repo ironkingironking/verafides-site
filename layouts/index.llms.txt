@@ -6,8 +6,8 @@
 Vera Fides ist ein privatrechtlicher Verein nach Art. 60 ff. ZGB mit Sitz in Bern, keine Pfarrei und keine kirchliche Behörde. Die Website ist deutschsprachig. Stand dieser Übersicht: {{ now.Format "02.01.2006" }}.
 {{- $groups := slice
   (dict "title" "Verein" "paths" (slice "/ueber/" "/ueber/mission/" "/ueber/vorstand/" "/ueber/statuten/" "/ueber/dokumente/" "/faq/"))
-  (dict "title" "Mitmachen und unterstützen" "paths" (slice "/unterstuetzen/" "/unterstuetzen/termine/" "/unterstuetzen/mitglied-werden/" "/unterstuetzen/spenden/" "/unterstuetzen/informiert-bleiben/" "/kontakt/"))
-  (dict "title" "Themen" "paths" (slice "/aktuelles/" "/aktuelles/teilaustritt/" "/aktuelles/liturgische-missbraeuche/"))
+  (dict "title" "Mitmachen und unterstützen" "paths" (slice "/unterstuetzen/" "/unterstuetzen/mitglied-werden/" "/unterstuetzen/spenden/" "/unterstuetzen/informiert-bleiben/" "/kontakt/"))
+  (dict "title" "Themen" "paths" (slice "/aktuelles/" "/aktuelles/termine/" "/aktuelles/teilaustritt/" "/aktuelles/liturgische-missbraeuche/"))
 }}
 {{- range $groups }}
 
@@ -31,7 +31,7 @@ Vera Fides ist ein privatrechtlicher Verein nach Art. 60 ff. ZGB mit Sitz in Ber
 {{- range $upcoming -}}
 - [{{ .Title }}]({{ .Permalink }}): {{ .Date.Format "02.01.2006, 15:04" }} Uhr{{ with .Params.location }}, {{ strings.TrimSpace . }}{{ end }}{{ with .Params.summary }}. {{ . | plainify | replaceRE "\\s+" " " | strings.TrimSpace }}{{ end }}{{ if .Params.registration_enabled }} (Anmeldung über die Terminseite){{ end }}
 {{ else -}}
-Zurzeit sind keine Termine angekündigt. Übersicht: {{ "unterstuetzen/termine/" | absURL }}
+Zurzeit sind keine Termine angekündigt. Übersicht: {{ "aktuelles/termine/" | absURL }}
 {{ end }}
 ## Neuigkeiten
 

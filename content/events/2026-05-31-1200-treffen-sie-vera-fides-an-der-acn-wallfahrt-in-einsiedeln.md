@@ -6,6 +6,8 @@ summary: "Vera Fides wird anlässlich der Einsiedler Wallfahrt der Aktion Kirche
   in Not mit einem eigenen Stand präsent sein. "
 draft: false
 registration_enabled: false
+aliases:
+  - "/unterstuetzen/termine/2026-05-31-treffen-sie-vera-fides-an-der-acn-wallfahrt-in-einsiedeln/"
 ---
 Wir freuen uns auf den Austausch mit Ihnen! Weitere Informationen zur Wallfahrt finden Sie hier:
 
