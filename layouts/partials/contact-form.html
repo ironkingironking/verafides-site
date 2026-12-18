@@ -1,31 +1,30 @@
-<form class="space-y-4 not-prose" method="POST" action="/api/contact" accept-charset="UTF-8">
- <!-- Honeypot -->
-<input type="hidden" name="ts" value="{{ now.Unix }}">
-  <div class="hidden">
-    <label>Bitte leer lassen: <input name="website" autocomplete="off"></label>
+<form class="space-y-4 not-prose" method="POST" action="/api/contact" accept-charset="UTF-8" data-protected-form>
+  <!-- Honeypot -->
+  <div class="hidden" aria-hidden="true">
+    <label>Bitte leer lassen: <input name="website" autocomplete="off" tabindex="-1"></label>
   </div>
 
   <div>
     <label class="block text-sm font-medium mb-1" for="name">Name</label>
-    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="name" name="name" required>
+    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="name" name="name" autocomplete="name" maxlength="120" required>
   </div>
 
   <div>
     <label class="block text-sm font-medium mb-1" for="email">E-Mail</label>
-    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="email" name="email" type="email" required>
+    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
   </div>
 
   <div>
     <label class="block text-sm font-medium mb-1" for="subject">Betreff</label>
-    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="subject" name="subject" required>
+    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="subject" name="subject" maxlength="200" required>
   </div>
 
   <div>
     <label class="block text-sm font-medium mb-1" for="message">Nachricht</label>
-    <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2" id="message" name="message" rows="6" required></textarea>
+    <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2" id="message" name="message" rows="6" maxlength="10000" required></textarea>
   </div>
 
-  {{ partial "turnstile-widget.html" . }}
+  {{ partial "form-protection.html" (dict "form" "contact") }}
 
   <button class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50" type="submit">
     Senden

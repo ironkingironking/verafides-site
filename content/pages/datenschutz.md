@@ -59,6 +59,14 @@ Beim Zugriff auf unsere Website werden durch den Hostinganbieter oder Serverbetr
 
 Diese Daten dienen dem sicheren und stabilen Betrieb der Website, der Fehleranalyse, der Abwehr von Angriffen sowie der technischen Optimierung. Eine personenbezogene Auswertung findet in der Regel nicht statt.
 
+### Schutz der Formulare vor Spam und Missbrauch
+
+Unsere Formulare (Kontakt, Mitgliedschaft, Anmeldung zu Veranstaltungen, Meldungen und Newsletter) schützen wir mit ALTCHA, einer quelloffenen Software, die wir selbst auf unserem Server betreiben. Beim Ausfüllen löst Ihr Browser im Hintergrund eine kleine Rechenaufgabe; das Ergebnis wird zusammen mit dem Formular übermittelt und nur einmal angenommen. Dabei werden keine Cookies gesetzt, keine Merkmale Ihres Geräts ausgewertet und keine Daten an Dritte übermittelt.
+
+Um massenhafte Einsendungen abzuwehren, begrenzen wir die Zahl der Anfragen pro Internetanschluss und pro E-Mail-Adresse. Dafür speichern wir weder IP-Adressen noch E-Mail-Adressen im Klartext, sondern nur Prüfwerte, die mit einem geheimen Schlüssel gebildet werden und sich ohne diesen Schlüssel nicht auf die Adresse zurückführen lassen. Diese Einträge werden automatisch gelöscht, spätestens nach 24 Stunden. Die Inhalte Ihrer Formulare werden dafür nicht gespeichert.
+
+Bestätigungs-E-Mails für den Newsletter senden wir an dieselbe Adresse höchstens einmal innert 30 Minuten und höchstens dreimal pro Tag. Eine Abmeldung über das Formular auf unserer Website wird erst wirksam, wenn Sie den Link in der Bestätigungs-E-Mail anklicken; so kann niemand fremde Adressen abmelden. Der Abmeldelink in jedem Newsletter wirkt ohne weitere Prüfung.
+
 ## 7. Cookies
 
 Unsere Website kann Cookies verwenden. Cookies sind kleine Textdateien, die auf dem Endgerät der Nutzer gespeichert werden. Sie können technisch notwendig sein, um bestimmte Funktionen der Website bereitzustellen.
@@ -136,4 +144,4 @@ Betroffene Personen können sich bei der zuständigen Datenschutzaufsichtsbehör
 
 Wir können diese Datenschutzerklärung jederzeit anpassen, insbesondere wenn sich unsere Datenbearbeitungen, unsere Website oder die rechtlichen Anforderungen ändern. Es gilt jeweils die auf unserer Website veröffentlichte Fassung.
 
-Stand: Mai 2026
+Stand: Dezember 2026

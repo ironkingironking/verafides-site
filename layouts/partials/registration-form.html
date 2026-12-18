@@ -1,13 +1,12 @@
-<form class="space-y-4 not-prose" method="POST" action="/api/contact" accept-charset="UTF-8">
+<form class="space-y-4 not-prose" method="POST" action="/api/contact" accept-charset="UTF-8" data-protected-form>
   <!-- Honeypot -->
-  <div class="hidden">
-    <label>Bitte leer lassen: <input name="website" autocomplete="off"></label>
+  <div class="hidden" aria-hidden="true">
+    <label>Bitte leer lassen: <input name="website" autocomplete="off" tabindex="-1"></label>
   </div>
 
   <!-- Event aus URL übernehmen (JS setzt es) -->
   <input type="hidden" name="event" id="event">
-  <input type="hidden" name="ts" value="{{ now.Unix }}">
-  <!-- Ausfülldauer in Sekunden (Browser misst selbst; Schutz gegen Bots) -->
+  <!-- Ausfülldauer in Sekunden (misst der Browser; der Server wertet sie nicht mehr aus, den Schutz übernimmt ALTCHA) -->
   <input type="hidden" name="elapsed" id="elapsed">
 
   <div class="rounded-xl border border-slate-200 p-4 bg-slate-50">
@@ -51,6 +50,8 @@
 
   <!-- Subject fest -->
   <input type="hidden" name="subject" value="Anmeldung Veranstaltung">
+
+  {{ partial "form-protection.html" (dict "form" "registration") }}
 
   <button class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50" type="submit">
     Anmeldung senden

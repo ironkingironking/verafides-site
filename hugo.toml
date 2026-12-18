@@ -156,4 +156,4 @@ defaultImage = "/images/vera-fides-header.png"
 
 [security]
   [security.funcs]
-    getenv = ['^HUGO_', '^CI$', '^TURNSTILE_SITE_KEY$']
+    getenv = ['^HUGO_', '^CI$']

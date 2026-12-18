@@ -2,23 +2,31 @@
   "name": "verafides-site",
   "private": true,
   "dependencies": {
+    "altcha-lib": "2.10.0",
+    "better-sqlite3": "12.9.0",
     "dotenv": "^16.6.1",
     "express": "^4.22.1",
     "nodemailer": "^6.10.1"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.19",
+    "altcha": "3.9.0",
     "hugo-bin": "^0.149.2",
     "tailwindcss": "^3.4.0"
   },
   "scripts": {
-    "dev": "hugo server --port 1313",
-    "dev:hugo": "hugo server --port 1313",
+    "dev": "npm run vendor:altcha && hugo server --port 1313",
+    "dev:hugo": "npm run vendor:altcha && hugo server --port 1313",
+    "vendor:altcha": "node scripts/vendor-altcha.js",
     "tw:build": "tailwindcss -i ./assets/css/main.css -o ./static/css/main.css --minify",
     "tw:watch": "tailwindcss -i ./assets/css/main.css -o ./static/css/main.css --watch",
     "hugo:build": "node -r dotenv/config scripts/hugo-build.js",
-    "build": "npm run tw:build && npm run hugo:build",
+    "build": "npm run vendor:altcha && npm run tw:build && npm run hugo:build",
     "lint": "npm run build && node scripts/lint-site.js",
-    "test": "node --test api/mcp.test.js api/mcp-edit.test.js"
+    "test": "node --test api/antispam.test.js api/forms.test.js api/mcp.test.js api/mcp-edit.test.js"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.9.0": true,
+    "hugo-bin@0.149.2": true
   }
 }

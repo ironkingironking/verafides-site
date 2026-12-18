@@ -110,6 +110,61 @@ function checkInternalLinks(filePath, html) {
   }
 }
 
+// Spamschutz: keine externen CAPTCHA-Dienste oder Tracker; Seiten mit Formularen laden keine fremden Skripte;
+// jedes Formular an die API hat ALTCHA (mit dem passenden Zweck), den Honeypot und einen Hinweis für Besucher
+// ohne JavaScript. (Die Spendenseite bindet RaiseNow ein; das ist kein Formular dieser API.)
+const EXTERNAL_SERVICES = /challenges\.cloudflare\.com|cf-turnstile|hcaptcha\.com|google\.com\/recaptcha|gstatic\.com\/recaptcha|googletagmanager|google-analytics\.com/i;
+const FORM_PURPOSES = {
+  "/api/contact": ["contact", "membership", "registration", "report"],
+  "/api/newsletter-subscribe": ["newsletter-subscribe"],
+  "/api/newsletter-unsubscribe": ["newsletter-unsubscribe"],
+};
+
+function checkScripts(filePath, html) {
+  const relative = rel(filePath);
+  if (relative.startsWith("admin/")) return; // Decap CMS lädt seine Oberfläche selbst
+  if (EXTERNAL_SERVICES.test(html)) fail(`${relative}: external CAPTCHA or tracker reference`);
+  const hasApiForm = /<form\b[^>]*\baction=(?:"|')?\/api\//i.test(html);
+  if (hasApiForm && /\bimport\s*(?:[^"';]*from\s*)?["'](https?:)?\/\//i.test(html)) fail(`${relative}: external module import on a form page`);
+  const scriptPattern = /<script\b[^>]*\bsrc=(?:"([^"]+)"|'([^']+)'|([^\s>]+))/gi;
+  let match;
+  while ((match = scriptPattern.exec(html))) {
+    const src = match[1] || match[2] || match[3] || "";
+    if (/^(https?:)?\/\//i.test(src)) {
+      if (hasApiForm) fail(`${relative}: external script ${src} on a form page`);
+    }
+    else if (!localUrlExists(src)) fail(`${relative}: missing script ${src}`);
+  }
+}
+
+function checkForms(filePath, html) {
+  const relative = rel(filePath);
+  const formPattern = /<form\b([^>]*)>([\s\S]*?)<\/form>/gi;
+  let match;
+  while ((match = formPattern.exec(html))) {
+    const action = getAttribute(match[1], "action");
+    if (!action.startsWith("/api/")) continue;
+    const body = match[2];
+    const label = `${relative}: form ${action}`;
+    const purposes = FORM_PURPOSES[action];
+    if (!purposes) {
+      fail(`${label}: unknown form endpoint`);
+      continue;
+    }
+    const widget = body.match(/<altcha-widget\b[^>]*>/i);
+    const purpose = (body.match(/<input\b[^>]*\bname=(?:"form"|'form'|form)\b[^>]*>/i) || [""])[0];
+    const purposeValue = getAttribute(purpose, "value");
+    if (!/\bdata-protected-form\b/i.test(match[1])) fail(`${label}: missing data-protected-form`);
+    if (!widget) fail(`${label}: missing <altcha-widget>`);
+    else if (getAttribute(widget[0], "challenge") !== `/api/altcha/challenge?form=${purposeValue}`) {
+      fail(`${label}: challenge URL does not match form purpose «${purposeValue}»`);
+    }
+    if (!purposes.includes(purposeValue)) fail(`${label}: form purpose «${purposeValue}» not allowed here`);
+    if (!/\bname=(?:"website"|'website'|website)\b/i.test(body)) fail(`${label}: missing honeypot field «website»`);
+    if (!/<noscript\b/i.test(body)) fail(`${label}: missing <noscript> alternative`);
+  }
+}
+
 function checkRobotsAndSitemap() {
   const robotsPath = path.join(publicDir, "robots.txt");
   const sitemapPath = path.join(publicDir, "sitemap.xml");
@@ -145,6 +200,8 @@ if (!fs.existsSync(publicDir)) {
     checkSeo(filePath, html);
     checkJsonLd(filePath, html);
     checkInternalLinks(filePath, html);
+    checkScripts(filePath, html);
+    checkForms(filePath, html);
   }
   checkRobotsAndSitemap();
 }

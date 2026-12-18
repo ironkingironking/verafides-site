@@ -1,8 +1,6 @@
-<form class="space-y-4 not-prose" method="POST" action="/api/contact" accept-charset="UTF-8" id="liturgical-report-form">
-  <input type="hidden" name="ts" value="{{ now.Unix }}">
-
-  <div class="hidden">
-    <label>Bitte leer lassen: <input name="website" autocomplete="off"></label>
+<form class="space-y-4 not-prose" method="POST" action="/api/contact" accept-charset="UTF-8" id="liturgical-report-form" data-protected-form>
+  <div class="hidden" aria-hidden="true">
+    <label>Bitte leer lassen: <input name="website" autocomplete="off" tabindex="-1"></label>
   </div>
 
   <input type="hidden" name="subject" value="Meldung liturgische Missbräuche">
@@ -11,35 +9,35 @@
   <div class="grid gap-4 md:grid-cols-2">
     <div>
       <label class="block text-sm font-medium mb-1" for="report-first-name">Vorname</label>
-      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-first-name" name="first_name" required>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-first-name" name="first_name" autocomplete="given-name" maxlength="120" required>
     </div>
 
     <div>
       <label class="block text-sm font-medium mb-1" for="report-last-name">Name</label>
-      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-last-name" name="last_name" required>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-last-name" name="last_name" autocomplete="family-name" maxlength="120" required>
     </div>
   </div>
 
   <div>
     <label class="block text-sm font-medium mb-1" for="report-email">E-Mail</label>
-    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-email" name="email" type="email" required>
+    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-email" name="email" type="email" autocomplete="email" maxlength="254" required>
   </div>
 
   <div class="grid gap-4 md:grid-cols-2">
     <div>
       <label class="block text-sm font-medium mb-1" for="report-address">Adresse (optional)</label>
-      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-address" name="address">
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-address" name="address" autocomplete="street-address" maxlength="300">
     </div>
 
     <div>
       <label class="block text-sm font-medium mb-1" for="report-phone">Telefon (optional)</label>
-      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-phone" name="phone" type="tel">
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
     </div>
   </div>
 
   <div>
     <label class="block text-sm font-medium mb-1" for="report-message">Sachverhalt</label>
-    <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-message" name="message" rows="8" required></textarea>
+    <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-message" name="message" rows="8" maxlength="20000" required></textarea>
   </div>
 
   <div>
@@ -62,10 +60,10 @@
 
   <div>
     <label class="block text-sm font-medium mb-1" for="report-outcome">Falls ja: Was war das Ergebnis Ihrer bisherigen Meldung?</label>
-    <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-outcome" name="reported_outcome" rows="5"></textarea>
+    <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2" id="report-outcome" name="reported_outcome" rows="5" maxlength="10000"></textarea>
   </div>
 
-  {{ partial "turnstile-widget.html" . }}
+  {{ partial "form-protection.html" (dict "form" "report") }}
 
   <button class="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-50" type="submit">
     Meldung senden
