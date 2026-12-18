@@ -4,12 +4,12 @@ const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
-// Die Formulare binden das selbst gehostete ALTCHA-Widget ein (scripts/vendor-altcha.js kopiert es vor dem
-// Build nach assets/vendor/altcha). Ohne diese Dateien würde Hugo die Formularseiten nicht bauen.
+// Die Formulare binden das selbst gehostete ALTCHA-Widget ein (eingecheckt in assets/vendor/altcha, siehe
+// scripts/vendor-altcha.js). Ohne diese Dateien würde Hugo die Formularseiten nicht bauen.
 const root = path.resolve(__dirname, "..");
 for (const file of ["assets/vendor/altcha/altcha.min.js", "assets/vendor/altcha/pbkdf2.js"]) {
   if (!fs.existsSync(path.join(root, file))) {
-    console.error(`${file} fehlt; zuerst «npm run vendor:altcha» ausführen (npm run build macht das selbst).`);
+    console.error(`${file} fehlt; mit «npm run vendor:altcha» wiederherstellen und committen.`);
     process.exit(1);
   }
 }

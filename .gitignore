@@ -18,9 +18,6 @@ static/admin/*.bak.*
 # verändern, und deploy-if-changed.sh bräche bei git diff --quiet ab
 static/css/main.css
 
-# ALTCHA-Widget: kopiert scripts/vendor-altcha.js bei jedem Build aus node_modules (selbst gehostet, kein CDN)
-/assets/vendor/
-/static/vendor/
 
 # Lokaler Speicher des Spamschutzes (SQLite), falls ANTISPAM_DB_PATH/STATE_DIRECTORY nicht gesetzt sind
 /data/

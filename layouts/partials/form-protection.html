@@ -8,7 +8,7 @@
 {{- $widget := resources.Get "vendor/altcha/altcha.min.js" -}}
 {{- $worker := resources.Get "vendor/altcha/pbkdf2.js" -}}
 {{- if not (and $widget $worker) -}}
-  {{- errorf "ALTCHA-Dateien fehlen in assets/vendor/altcha; npm run vendor:altcha ausführen" -}}
+  {{- errorf "ALTCHA-Dateien fehlen in assets/vendor/altcha; mit npm run vendor:altcha wiederherstellen und committen" -}}
 {{- end -}}
 {{- $widget = $widget | fingerprint "sha384" -}}
 {{- $worker = $worker | fingerprint "sha384" -}}

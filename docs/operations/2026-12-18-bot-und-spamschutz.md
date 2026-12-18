@@ -180,6 +180,14 @@ bash /var/www/verafides/scripts/check-listmonk-exposure.sh https://verafides.ch 
 5. `ANTISPAM_SECRET` und die SQLite-Datei stören die alte Version nicht; die Datei kann jederzeit gelöscht werden
    (nur Zähler und verbrauchte Challenges).
 
+## Widget aktualisieren
+
+Das Widget liegt eingecheckt in `assets/vendor/altcha/` (Lizenz in `static/vendor/altcha/`), damit auch ein
+reiner Hugo-Build (Netlify-Vorschau) die Formularseiten baut. `npm run build` prüft nur, dass die Dateien Byte
+für Byte zum installierten Paket `altcha` passen, und schreibt nichts (ein verändertes Arbeitsverzeichnis hielte
+den Deploy-Timer auf dem Server an). Nach einem Update von `altcha` in `package.json`: `npm install`,
+`npm run vendor:altcha`, die geänderten Dateien committen. Fehlt das, bricht der Build mit einem Hinweis ab.
+
 ## Tests
 
 - `npm test`: `api/antispam.test.js` (Limits, IPv4/IPv6, Speicher inkl. Neustart und Überschreiben, Challenge:
