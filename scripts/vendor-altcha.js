@@ -12,7 +12,7 @@
 //   node scripts/vendor-altcha.js --check  prüft nur, dass die eingecheckten Dateien zum installierten Paket
 //                                          passen (läuft in npm run build)
 //
-// Der Build schreibt bewusst nichts: Ein verändertes Arbeitsverzeichnis auf dem Server hält den Deploy-Timer an.
+// Der Build schreibt bewusst nichts: Bei verändertem Arbeitsverzeichnis bricht scripts/deploy-if-changed.sh ab.
 
 const fs = require("fs");
 const path = require("path");
