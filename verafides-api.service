@@ -9,6 +9,11 @@ Group=alexadmin
 WorkingDirectory=/var/www/verafides
 EnvironmentFile=/var/www/verafides/.env
 ExecStart=/usr/bin/node api/server.js
+# Speicher des Spamschutzes (SQLite: einmalige Challenges, Zähler mit Pseudonymen). systemd legt
+# /var/lib/verafides-api an und übergibt den Pfad als STATE_DIRECTORY; ohne diese Zeile nimmt die API data/
+# im Arbeitsverzeichnis (von Git ignoriert).
+StateDirectory=verafides-api
+StateDirectoryMode=0700
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true

@@ -1,25 +1,23 @@
-<form class="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-5 not-prose" method="POST" action="/api/contact" accept-charset="UTF-8">
-  <input type="hidden" name="ts" value="{{ now.Unix }}">
-
-  <div class="hidden">
-    <label>Bitte leer lassen: <input name="website" autocomplete="off"></label>
+<form class="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-5 not-prose" method="POST" action="/api/contact" accept-charset="UTF-8" data-protected-form>
+  <div class="hidden" aria-hidden="true">
+    <label>Bitte leer lassen: <input name="website" autocomplete="off" tabindex="-1"></label>
   </div>
 
   <input type="hidden" name="subject" value="Mitgliedschaftsanfrage">
 
   <div>
     <label class="block text-sm font-medium mb-1" for="membership-name">Name</label>
-    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="membership-name" name="name" required>
+    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="membership-name" name="name" autocomplete="name" maxlength="120" required>
   </div>
 
   <div>
     <label class="block text-sm font-medium mb-1" for="membership-email">E-Mail</label>
-    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="membership-email" name="email" type="email" required>
+    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="membership-email" name="email" type="email" autocomplete="email" maxlength="254" required>
   </div>
 
   <div>
     <label class="block text-sm font-medium mb-1" for="membership-address">Adresse (optional)</label>
-    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="membership-address" name="address">
+    <input class="w-full rounded-lg border border-slate-300 px-3 py-2" id="membership-address" name="address" autocomplete="street-address" maxlength="300">
   </div>
 
   <div>
@@ -37,10 +35,10 @@
 
   <div>
     <label class="block text-sm font-medium mb-1" for="membership-message">Nachricht (optional)</label>
-    <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2" id="membership-message" name="message" rows="5"></textarea>
+    <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2" id="membership-message" name="message" rows="5" maxlength="5000"></textarea>
   </div>
 
-  {{ partial "turnstile-widget.html" . }}
+  {{ partial "form-protection.html" (dict "form" "membership") }}
 
   <button class="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700" type="submit">
     Mitgliedschaft anfragen

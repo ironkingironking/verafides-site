@@ -1,0 +1,30 @@
+{{- /*
+  Spamschutz eines Formulars: ALTCHA (selbst gehostet, unsichtbar), Statusmeldungen, Hinweis ohne JavaScript.
+  Aufruf: {{ partial "form-protection.html" (dict "form" "contact") }}
+  «form» ist der Zweck, an den der Server die Challenge bindet (siehe api/antispam.js, FORMS).
+  Das Formular selbst braucht data-protected-form und den Honeypot «website».
+*/ -}}
+{{- $form := .form -}}
+{{- $widget := resources.Get "vendor/altcha/altcha.min.js" -}}
+{{- $worker := resources.Get "vendor/altcha/pbkdf2.js" -}}
+{{- if not (and $widget $worker) -}}
+  {{- errorf "ALTCHA-Dateien fehlen in assets/vendor/altcha; mit npm run vendor:altcha wiederherstellen und committen" -}}
+{{- end -}}
+{{- $widget = $widget | fingerprint "sha384" -}}
+{{- $worker = $worker | fingerprint "sha384" -}}
+{{- $script := resources.Get "js/form-protection.js" | resources.ExecuteAsTemplate "js/form-protection.js" (dict "widget" $widget.RelPermalink "worker" $worker.RelPermalink) | minify | fingerprint "sha384" -}}
+<input type="hidden" name="form" value="{{ $form }}">
+<altcha-widget hidden challenge="/api/altcha/challenge?form={{ $form }}" auto="onfocus" display="invisible" language="de" name="altcha" configuration='{"hideFooter":true,"hideLogo":true,"humanInteractionSignature":false,"minDuration":0}'></altcha-widget>
+<div class="space-y-2">
+  <p class="text-sm text-slate-600" data-form-status data-contact-user="redaktion" data-contact-domain="verafides.ch" role="status" aria-live="polite"></p>
+  <p class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" data-form-error role="alert" tabindex="-1"></p>
+  <p class="hidden rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-form-success role="status" tabindex="-1"></p>
+</div>
+<noscript>
+  <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+    Dieses Formular braucht JavaScript für den Spamschutz. Ohne JavaScript erreichen Sie uns per E-Mail:
+    {{ partial "protected-email.html" (dict) }}
+  </p>
+</noscript>
+<p class="text-xs text-slate-500">Schutz vor Spam ohne Cookies und ohne Tracking: Ihr Browser löst beim Ausfüllen im Hintergrund eine kleine Rechenaufgabe.</p>
+<script type="module" src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>

@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ALTCHA-Widget arbeitet unsichtbar im Hintergrund; Meldungen zeigt das Formular selbst (form-protection.html) */
+altcha-widget {
+  display: none !important;
+}

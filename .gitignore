@@ -17,3 +17,7 @@ static/admin/*.bak.*
 # Tailwind-Ausgabe: entsteht bei npm run build; eingecheckt würde sie das Arbeitsverzeichnis auf dem Server
 # verändern, und deploy-if-changed.sh bräche bei git diff --quiet ab
 static/css/main.css
+
+
+# Lokaler Speicher des Spamschutzes (SQLite), falls ANTISPAM_DB_PATH/STATE_DIRECTORY nicht gesetzt sind
+/data/
