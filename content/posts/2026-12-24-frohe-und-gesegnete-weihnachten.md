@@ -7,7 +7,7 @@ draft: false
 
 <!--more-->
 
-![Weihnachtskrippe mit dem Schriftzug «Wir wünschen Ihnen frohe und gesegnete Weihnachten.»](/uploads/weihnachten-2026.jpeg)
+![Weihnachtskrippe mit dem Schriftzug «Wir wünschen Ihnen frohe und gesegnete Weihnachten.»](/uploads/weihnachtsgruss-2026.jpeg)
 
 Für die Feiertage haben wir einige Beiträge zum Anschauen und Lesen zusammengestellt.
 
