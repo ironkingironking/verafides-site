@@ -11,18 +11,18 @@ draft: false
 
 Für die Feiertage haben wir einige Beiträge zum Anschauen und Lesen zusammengestellt.
 
-## Wann wurde Jesus wirklich geboren?
+<h2 class="text-xl font-semibold">Wann wurde Jesus wirklich geboren?</h2>
 
 Wurde Jesus wirklich am 25. Dezember geboren? Das Video von kath-cap geht sieben Hinweisen aus der Bibel nach.
 
 {{< youtube id="1et_E7FAeoE" loading="lazy" title="Wann wurde Jesus WIRKLICH geboren? 7 Hinweise aus der Bibel" >}}
 
-## Lesenswert auf novaradio.ch
+<h2 class="text-xl font-semibold">Lesenswert auf novaradio.ch</h2>
 
-- <a href="https://novaradio.ch/zwischen-krippe-gegenwelt-und-kulturkampf-was-bischof-marian-elegantis-weihnachtsbotschaft-wirklich-sagt/" target="_blank" rel="noopener noreferrer">Zwischen Krippe, «Gegenwelt» und Kulturkampf: Was Bischof Marian Elegantis Weihnachtsbotschaft wirklich sagt</a>. Eine Einordnung des Weihnachtsbeitrags des emeritierten Churer Weihbischofs.
-- <a href="https://novaradio.ch/kalkschleier-im-heiligtum-warum-die-neuen-weissen-flecken-in-der-sixtinischen-kapelle-ein-warnsignal-fuer-unser-kulturerbe-sind/" target="_blank" rel="noopener noreferrer">Kalkschleier im Heiligtum: Warum die neuen weissen Flecken in der Sixtinischen Kapelle ein Warnsignal für unser Kulturerbe sind</a>. Ein Beitrag über den weisslichen Schleier auf den Fresken und den Schutz der Kapelle.
+- <a class="underline underline-offset-4" href="https://novaradio.ch/zwischen-krippe-gegenwelt-und-kulturkampf-was-bischof-marian-elegantis-weihnachtsbotschaft-wirklich-sagt/" target="_blank" rel="noopener noreferrer">Zwischen Krippe, «Gegenwelt» und Kulturkampf: Was Bischof Marian Elegantis Weihnachtsbotschaft wirklich sagt</a>. Eine Einordnung des Weihnachtsbeitrags des emeritierten Churer Weihbischofs.
+- <a class="underline underline-offset-4" href="https://novaradio.ch/kalkschleier-im-heiligtum-warum-die-neuen-weissen-flecken-in-der-sixtinischen-kapelle-ein-warnsignal-fuer-unser-kulturerbe-sind/" target="_blank" rel="noopener noreferrer">Kalkschleier im Heiligtum: Warum die neuen weissen Flecken in der Sixtinischen Kapelle ein Warnsignal für unser Kulturerbe sind</a>. Ein Beitrag über den weisslichen Schleier auf den Fresken und den Schutz der Kapelle.
 
-## China überwacht Priester per App
+<h2 class="text-xl font-semibold">China überwacht Priester per App</h2>
 
 An Weihnachten denken wir auch an die Christen, die ihren Glauben nicht frei leben können. Dieses Video von kath-cap berichtet über die Überwachung von Priestern in China.
 
