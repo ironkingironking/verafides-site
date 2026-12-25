@@ -1,7 +1,7 @@
 # Bot- und Spamschutz aller Formulare (ALTCHA, selbst gehostet)
 
-Stand: 18.12.2026, Branch `feat/altcha-botschutz`. Ersetzt Cloudflare Turnstile. Produktivschaltung nur nach
-Freigabe durch den Owner; alle Schritte auf dem Server führt der Owner aus.
+Stand: 19.12.2026, live seit 19.12.2026 (main `f20b2c6`, Pull Request #20). Ersetzt Cloudflare Turnstile.
+Schritte auf dem Server nur mit Freigabe des Owners.
 
 ## Was der Schutz tut
 
@@ -94,6 +94,9 @@ systemd liest sie als Teil des Werts.
    heute laufen diese beiden Knöpfe deshalb ins Leere. Die Datenauskunft schickt Listmonk per Mail an die
    eingetragene Adresse selbst. Der nachgebaute heutige Stand liess `/listmonk/subscription/form` (GET 200, POST
    bis Listmonk), die Listmonk-Startseite und `/listmonk/health` durch.
+   Live seit 19.12.2026 (Nginx 1.26.3) als eine Zeile `include /var/www/verafides/ops/nginx/verafides-listmonk.conf;`
+   im Server-Block, wie schon die Weiterleitungen. Eine Änderung am Snippet im Repo wirkt deshalb erst nach
+   `sudo nginx -t && sudo systemctl reload nginx` und nur, wenn sie vorher auf dem Server eingespielt ist.
 4. **`/api/` muss `X-Forwarded-For` setzen**: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`.
    Fehlt das, sehen alle Anfragen wie 127.0.0.1 aus; die API lässt die IP-Limits dann weg (die Limits je
    E-Mail-Adresse und die Challenge bleiben) und schreibt stündlich
@@ -117,6 +120,18 @@ ssh alexadmin@78.46.219.23 "grep -n -A8 'location /api/' /etc/nginx/sites-availa
 
 ## Produktivschaltung (Owner, nach Freigabe)
 
+**Erledigt am 19.12.2026**: live seit 17:09 (main `f20b2c6`), Listmonk-Anmeldeseite aus und Nginx-Snippet aktiv
+seit 17:15. Die Schritte bleiben als Vorlage, etwa für einen neuen Server. Dabei gelernt:
+
+- Auf dem Server läuft **kein Abfrage-Timer** mehr, und der GitHub-Workflow «Deploy Verafides» ist abgeschaltet.
+  Ein Merge auf `main` ändert live nichts, bis jemand `scripts/deploy-if-changed.sh` startet.
+- `npm ci` löscht zuerst `node_modules`. Die laufende API stürzt dabei ab, und systemd startet sie alle 5 s neu,
+  auch mitten in der Installation. Bricht `npm ci` ab (z. B. weil die ssh-Sitzung endet), bleibt die API
+  unten. Deshalb abgekoppelt deployen (Schritt 4) und die API erst danach neu starten (Schritt 5). Startet
+  systemd die API, bevor die SQLite-Binärdatei da ist, sperrt sie die Formulare mit 503, bis zum Neustart.
+- Der Listmonk-API-Benutzer hatte schon die Rolle «Super Admin», Schritt 2 entfiel. Eine schmale eigene Rolle
+  (siehe «Serverkonfiguration» 1) wäre sicherer.
+
 Reihenfolge einhalten: Zwischen Build und Neustart passen Formular und API nicht zusammen. Die Formulare melden
 dann einen Fehler (nichts geht verloren, nichts wird still verworfen); das Fenster sollte unter zwei Minuten
 bleiben.
@@ -125,8 +140,8 @@ bleiben.
 # 1. Schlüssel setzen (auf dem Server, Wert erscheint nirgends sonst)
 ssh alexadmin@78.46.219.23
 cd /var/www/verafides
-cp .env /home/alexadmin/verafides-env-backup-$(date +%Y%m%d-%H%M)
-printf '\nANTISPAM_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env
+(umask 077; cp -p .env /home/alexadmin/verafides-env-backup-$(date +%Y%m%d-%H%M))
+printf '\nANTISPAM_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env   # Hex: sicher für systemd und «. ./.env»
 grep -c '^ANTISPAM_SECRET=' .env        # muss 1 sein
 
 # 2. Listmonk-Rolle des API-Benutzers ergänzen (Admin per Tunnel), siehe «Serverkonfiguration» 1.
@@ -135,10 +150,13 @@ grep -c '^ANTISPAM_SECRET=' .env        # muss 1 sein
 sudo systemctl edit verafides-api      # [Service] StateDirectory=verafides-api / StateDirectoryMode=0700
 sudo systemctl daemon-reload
 
-# 4. Pull Request mergen. Der Abfrage-Timer holt main innert einer Minute (npm ci, npm run build):
-journalctl -u verafides-deploy-poll -n 30 --no-pager -f   # warten bis «build» durch ist
+# 4. Pull Request mergen, dann auf dem Server einspielen (kein Timer). Abgekoppelt, damit ein Abbruch der
+#    ssh-Sitzung npm ci nicht mittendrin beendet:
+cd /var/www/verafides
+setsid -f bash -c 'bash scripts/deploy-if-changed.sh > ~/verafides-deploy.log 2>&1; echo "exit $?" >> ~/verafides-deploy.log' < /dev/null
+tail -f ~/verafides-deploy.log          # warten bis «[deploy] deployed …» und «exit 0», dann Ctrl-C
 
-# 5. Sofort danach die API neu starten
+# 5. Erst danach die API neu starten
 sudo systemctl restart verafides-api
 journalctl -u verafides-api -n 30 --no-pager            # keine Zeile «[antispam] Formulare gesperrt: …»
 
@@ -149,11 +167,16 @@ curl -s https://verafides.ch/kontakt/ | grep -c 'altcha-widget'                 
 # im Browser: Newsletter mit eigener Adresse → Bestätigungsmail; zweites Absenden → keine zweite Mail
 journalctl -u verafides-api --since '-10 min' | grep -c 'IP-Limits ausgesetzt'          # 0, sonst Punkt 4
 
-# 7. Listmonk: öffentliche Abonnementseite ausschalten (Serverkonfiguration 2)
+# 7. Listmonk: öffentliche Abonnementseite ausschalten (Serverkonfiguration 2). Entweder im Admin per Tunnel
+#    oder über die API, die nur diesen einen Schlüssel ändert (UPDATE settings … WHERE key = …; ein PUT auf
+#    /api/settings mit dem ganzen Objekt würde die maskierten Passwörter «•••» speichern):
+#    PUT http://127.0.0.1:9000/api/settings/app.enable_public_subscription_page, Body: false
+#    (Authorization: token <LISTMONK_API_USERNAME>:<LISTMONK_API_TOKEN>). Listmonk lädt sich danach selbst neu,
+#    ausser es läuft eine Kampagne. /api/health verlangt in v6 eine Anmeldung (403 ohne).
 
-# 8. Nginx: Snippet einspielen
+# 8. Nginx: Snippet einbinden (live: eine include-Zeile statt der fünf alten Listmonk-Blöcke)
 sudo cp /etc/nginx/sites-available/verafides /home/alexadmin/nginx-verafides-$(date +%Y%m%d-%H%M)
-sudoedit /etc/nginx/sites-available/verafides            # alte Listmonk-Blöcke durch den Inhalt ersetzen
+sudoedit /etc/nginx/sites-available/verafides            # include /var/www/verafides/ops/nginx/verafides-listmonk.conf;
 sudo nginx -t && sudo systemctl reload nginx
 bash /var/www/verafides/scripts/check-listmonk-exposure.sh https://verafides.ch   # «Alles wie vorgesehen.»
 
@@ -162,14 +185,15 @@ bash /var/www/verafides/scripts/check-listmonk-exposure.sh https://verafides.ch 
 
 ## Rückweg
 
-1. **Code**: Merge auf `main` per `git revert -m 1 <merge-commit>` rückgängig machen (Pull Request oder direkter
-   Push). Der Timer baut den alten Stand, danach `sudo systemctl restart verafides-api`. Nicht auf dem Server
-   `git reset` ohne den Timer anzuhalten: Er würde main sofort wieder vorspulen. Notfall ohne GitHub:
+1. **Code**: Merge auf `main` per `git revert -m 1 f20b2c6` rückgängig machen (Pull Request oder direkter
+   Push), dann wie Schritt 4 einspielen und wie Schritt 5 neu starten. Notfall ohne GitHub (Stand vor dem
+   Merge: `dd7237b`):
    ```bash
-   sudo systemctl stop verafides-deploy-poll.timer
-   cd /var/www/verafides && git reset --hard <commit vor dem Merge> && npm ci && npm run build
+   cd /var/www/verafides && git reset --hard dd7237b
+   setsid -f bash -c 'npm ci > ~/verafides-deploy.log 2>&1 && npm run build >> ~/verafides-deploy.log 2>&1; echo "exit $?" >> ~/verafides-deploy.log' < /dev/null
+   tail -f ~/verafides-deploy.log          # bis «exit 0»
    sudo systemctl restart verafides-api
-   # später: Revert auf main, dann sudo systemctl start verafides-deploy-poll.timer
+   # danach den Revert auf main nachziehen, sonst spielt der nächste Deploy den Merge wieder ein
    ```
 2. **Listmonk**: Öffentliche Abonnementseite wieder **ein** – die alte API meldet neue Adressen über
    `/api/public/subscription` an.
@@ -184,8 +208,8 @@ bash /var/www/verafides/scripts/check-listmonk-exposure.sh https://verafides.ch 
 
 Das Widget liegt eingecheckt in `assets/vendor/altcha/` (Lizenz in `static/vendor/altcha/`), damit auch ein
 reiner Hugo-Build (Netlify-Vorschau) die Formularseiten baut. `npm run build` prüft nur, dass die Dateien Byte
-für Byte zum installierten Paket `altcha` passen, und schreibt nichts (ein verändertes Arbeitsverzeichnis hielte
-den Deploy-Timer auf dem Server an). Nach einem Update von `altcha` in `package.json`: `npm install`,
+für Byte zum installierten Paket `altcha` passen, und schreibt nichts (ein verändertes Arbeitsverzeichnis liesse
+`scripts/deploy-if-changed.sh` auf dem Server abbrechen). Nach einem Update von `altcha` in `package.json`: `npm install`,
 `npm run vendor:altcha`, die geänderten Dateien committen. Fehlt das, bricht der Build mit einem Hinweis ab.
 
 ## Tests
